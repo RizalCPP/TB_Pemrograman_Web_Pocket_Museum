@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocket Museum — Museum Barang & Kenangan Virtual</title>
+  <!-- Font Modern & Editorial Serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Floating Glass Navbar -->
+  <header class="navbar-floating">
+    <a href="#" class="brand-mark">
+      <span class="brand-dot"></span>
+      <span>Pocket Museum</span>
+    </a>
+    <nav class="nav-pill">
+      <a href="#hero" class="active">Beranda</a>
+      <a href="#museum-stage">Ruangan</a>
+      <a href="#guestbook">Buku Tamu</a>
+    </nav>
+    <a href="admin.html" class="nav-cta">Panel Kurator</a>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="hero" class="hero-section">
+      <div class="hero-watermark" aria-hidden="true">MUSEUM</div>
+
+      <div class="hero-container">
+        <div class="hero-text">
+          <h1 id="room-title">Kenangan<br /><span>&amp; edukasi</span></h1>
+          <p class="hero-desc">
+            Jelajahi ruangan isometrik interaktif berisi benda klasik, kisah nostalgia, dan prinsip kerja sains di baliknya.
+          </p>
+          <div class="hero-actions">
+            <a href="#museum-stage" class="btn-blue">
+              Mulai Jelajah <span class="arrow-circle">&rarr;</span>
+            </a>
+            <a href="#guestbook" class="btn-glass-white">Buku Tamu</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-badge">
+            <span class="badge-dot"></span>
+            <span id="hero-status-text">Memuat koleksi...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Kartu Glassmorphism -->
+      <div class="glass-cards-row">
+        <div class="glass-card frosted">
+          <span class="card-tag">Interaktif</span>
+          <h3>Eksplorasi Isometrik</h3>
+          <p>Klik titik bercahaya di dalam ruangan untuk membuka kisah &amp; materi edukasi.</p>
+          <a href="#museum-stage" class="card-arrow">&nearr;</a>
+        </div>
+
+        <div class="glass-card solid-highlight">
+          <div class="card-icon-circle">✦</div>
+          <h3 id="stat-objects">0 Koleksi</h3>
+          <p>Benda pameran aktif tersimpan dinamis di database Supabase.</p>
+          <a href="#museum-stage" class="card-arrow">&nearr;</a>
+        </div>
+
+        <div class="glass-card frosted metric-card">
+          <div class="big-metric" id="stat-messages">0</div>
+          <p>Pesan &amp; apresiasi pengunjung di buku tamu digital.</p>
+          <a href="#guestbook" class="card-arrow">&nearr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Area Ruangan Isometrik Interaktif -->
+    <section id="museum-stage" class="section-container">
+      <div class="section-header">
+        <div>
+          <h2>Ruangan Virtual</h2>
+          <p>Pilih ruangan, filter kategori, lalu klik titik bercahaya pada benda atau lukisan.</p>
+        </div>
+        <div class="filter-bar" id="filter-bar">
+          <button class="filter-btn active" data-kategori="Semua">Semua</button>
+        </div>
+      </div>
+
+      <!-- Navigasi Pindah Ruangan (Tab + Panah Kiri/Kanan) -->
+      <div class="room-switcher">
+        <button id="prev-room-btn" class="room-arrow-btn" title="Ruangan Sebelumnya">&larr;</button>
+        <div id="room-tabs" class="room-tabs"></div>
+        <button id="next-room-btn" class="room-arrow-btn" title="Ruangan Selanjutnya">&rarr;</button>
+      </div>
+
+      <div class="room-glass-frame">
+        <div class="room-wrapper">
+          <img id="room-image" src="assets/images/ruangan-utama.jpg" alt="Ruangan Museum Isometrik" />
+          <div id="hotspots-layer"></div>
+        </div>
+      </div>
+
+    <!-- Progres Kunjungan -->
+    <div class="progress-bar-wrap">
+    <div class="progress-header-row">
+        <span id="visit-progress-text">Progres Kunjungan: 0 / 0 objek dijelajahi (0%)</span>
+        <button id="reset-progress-btn" class="reset-progress-btn" title="Hapus riwayat kunjungan">
+        Reset Progres
+        </button>
+    </div>
+    <div class="progress-track">
+        <div id="visit-progress-fill" class="progress-fill"></div>
+    </div>
+    </div>
+
+    <!-- Buku Tamu Digital -->
+    <section id="guestbook" class="section-container">
+      <div class="guestbook-glass">
+        <div class="guestbook-left">
+          <h2>Buku Tamu Digital</h2>
+          <p>Tinggalkan kesan atau cerita nostalgiamu setelah menjelajahi Pocket Museum.</p>
+          <form id="guestbook-form" class="guestbook-form">
+            <input type="text" id="visitor-name" placeholder="Nama kamu..." required />
+            <textarea id="visitor-message" rows="3" placeholder="Tulis pesan atau kesanmu di sini..." required></textarea>
+            <button type="submit" class="btn-blue">
+              Kirim Pesan <span class="arrow-circle">&rarr;</span>
+            </button>
+          </form>
+        </div>
+        <div class="guestbook-right">
+          <h3>Pesan Pengunjung Terbaru</h3>
+          <div id="guestbook-list" class="guestbook-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Detail Objek (dengan Gambar, Animasi Halus & Navigasi) -->
+  <div id="object-modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="close-modal" class="close-btn">&times;</button>
+
+      <div id="modal-image-wrapper" class="modal-image-wrapper hidden">
+        <img id="modal-image" src="" alt="Foto Objek" />
+      </div>
+
+      <span id="modal-category" class="badge-pill"></span>
+      <h2 id="modal-title"></h2>
+      <p id="modal-era" class="era-text"></p>
+      <div class="modal-section">
+        <h3>Kisah Kenangan</h3>
+        <p id="modal-story"></p>
+      </div>
+      <div class="modal-section">
+        <h3>Tahukah Kamu? (Edukasi)</h3>
+        <p id="modal-edu"></p>
+      </div>
+
+      <div class="modal-nav">
+        <button id="prev-object-btn" class="filter-btn">&larr; Sebelumnya</button>
+        <span id="modal-counter" class="modal-counter">1 / 1</span>
+        <button id="next-object-btn" class="filter-btn">Berikutnya &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Kurator — Pocket Museum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Floating Navbar Admin -->
+  <header class="navbar-floating">
+    <a href="index.html" class="brand-mark">
+      <span class="brand-dot"></span>
+      <span>Panel Kurator</span>
+    </a>
+    <div class="admin-nav-actions">
+      <a href="index.html" class="nav-cta">Lihat Museum</a>
+      <button id="logout-btn" class="btn-danger-pill hidden">Keluar</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <!-- Section Login -->
+    <section id="login-section" class="admin-login-wrap">
+      <div class="glass-card frosted admin-login-card">
+        <span class="card-tag">Akses Admin</span>
+        <h2>Masuk ke Panel Kurator</h2>
+        <p class="admin-sub">Kelola koleksi objek isometrik dan pantau pesan pengunjung Pocket Museum.</p>
+        <form id="login-form" class="admin-form">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" placeholder="kurator@email.com" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Masukkan password..." required />
+          </div>
+          <button type="submit" class="btn-blue btn-full">
+            Masuk <span class="arrow-circle">&rarr;</span>
+          </button>
+        </form>
+        <p id="login-error" class="admin-error"></p>
+      </div>
+    </section>
+
+    <!-- Dashboard Admin (muncul setelah login) -->
+    <section id="dashboard-section" class="admin-dashboard hidden">
+      <div class="admin-header-info">
+        <h1>Kelola Koleksi <span>Museum</span></h1>
+        <p>Tambahkan objek baru, atur koordinat titik di ruangan, atau kelola buku tamu digital.</p>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Kolom Kiri: Form Tambah / Edit Objek -->
+        <div class="glass-panel">
+          <h2 id="form-title">Tambah Objek Pameran Baru</h2>
+          <form id="object-form" class="admin-form">
+            <input type="hidden" id="edit-id" />
+
+            <div class="form-group">
+              <label for="obj-name">Nama Objek</label>
+              <input type="text" id="obj-name" placeholder="Contoh: Walkman Sony" required />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="obj-category">Kategori</label>
+                <input type="text" id="obj-category" placeholder="Teknologi Lawas" required />
+              </div>
+              <div class="form-group">
+                <label for="obj-era">Era / Tahun</label>
+                <input type="text" id="obj-era" placeholder="Contoh: 1979" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="obj-story">Kisah Kenangan</label>
+              <textarea id="obj-story" rows="3" placeholder="Cerita singkat atau nostalgia di balik benda ini..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="obj-edu">Materi Edukasi / Cara Kerja</label>
+              <textarea id="obj-edu" rows="3" placeholder="Penjelasan singkat cara kerja atau fakta menariknya..." required></textarea>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="obj-x">Posisi X (%) 0–100</label>
+                <input type="number" step="0.1" min="0" max="100" id="obj-x" placeholder="38.0" required />
+              </div>
+              <div class="form-group">
+                <label for="obj-y">Posisi Y (%) 0–100</label>
+                <input type="number" step="0.1" min="0" max="100" id="obj-y" placeholder="57.5" required />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="save-obj-btn" class="btn-blue">
+                Simpan Objek <span class="arrow-circle">&rarr;</span>
+              </button>
+              <button type="button" id="cancel-edit-btn" class="btn-glass-white hidden">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Kolom Kanan: Daftar Objek & Buku Tamu -->
+        <div class="admin-right-col">
+          <div class="glass-panel">
+            <div class="panel-head-row">
+              <h2>Daftar Objek Pameran</h2>
+              <span id="admin-obj-count" class="badge-pill">0 Objek</span>
+            </div>
+            <div id="admin-objects-list" class="admin-list"></div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-head-row">
+              <h2>Moderasi Buku Tamu</h2>
+              <span id="admin-msg-count" class="badge-pill">0 Pesan</span>
+            </div>
+            <div id="admin-guestbook-list" class="admin-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
