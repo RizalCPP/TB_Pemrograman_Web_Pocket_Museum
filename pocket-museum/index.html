@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pocket Museum — Museum Barang & Kenangan Virtual</title>
+  <title>Pocket Museum — Museum Barang &amp; Kenangan Virtual</title>
+
   <!-- Font Modern & Editorial Serif -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -18,11 +22,13 @@
       <span class="brand-dot"></span>
       <span>Pocket Museum</span>
     </a>
+
     <nav class="nav-pill">
       <a href="#hero" class="active">Beranda</a>
       <a href="#museum-stage">Ruangan</a>
       <a href="#guestbook">Buku Tamu</a>
     </nav>
+
     <a href="admin.html" class="nav-cta">Panel Kurator</a>
   </header>
 
@@ -85,15 +91,15 @@
           <p>Pilih ruangan, filter kategori, lalu klik titik bercahaya pada benda atau lukisan.</p>
         </div>
         <div class="filter-bar" id="filter-bar">
-          <button class="filter-btn active" data-kategori="Semua">Semua</button>
+          <button type="button" class="filter-btn active" data-kategori="Semua">Semua</button>
         </div>
       </div>
 
       <!-- Navigasi Pindah Ruangan (Tab + Panah Kiri/Kanan) -->
       <div class="room-switcher">
-        <button id="prev-room-btn" class="room-arrow-btn" title="Ruangan Sebelumnya">&larr;</button>
+        <button type="button" id="prev-room-btn" class="room-arrow-btn" title="Ruangan Sebelumnya">&larr;</button>
         <div id="room-tabs" class="room-tabs"></div>
-        <button id="next-room-btn" class="room-arrow-btn" title="Ruangan Selanjutnya">&rarr;</button>
+        <button type="button" id="next-room-btn" class="room-arrow-btn" title="Ruangan Selanjutnya">&rarr;</button>
       </div>
 
       <div class="room-glass-frame">
@@ -103,18 +109,19 @@
         </div>
       </div>
 
-    <!-- Progres Kunjungan -->
-    <div class="progress-bar-wrap">
-    <div class="progress-header-row">
-        <span id="visit-progress-text">Progres Kunjungan: 0 / 0 objek dijelajahi (0%)</span>
-        <button id="reset-progress-btn" class="reset-progress-btn" title="Hapus riwayat kunjungan">
-        Reset Progres
-        </button>
-    </div>
-    <div class="progress-track">
-        <div id="visit-progress-fill" class="progress-fill"></div>
-    </div>
-    </div>
+      <!-- Progres Kunjungan -->
+      <div class="progress-bar-wrap">
+        <div class="progress-header-row">
+          <span id="visit-progress-text">Progres Kunjungan: 0 / 0 objek dijelajahi (0%)</span>
+          <button type="button" id="reset-progress-btn" class="reset-progress-btn" title="Hapus riwayat kunjungan">
+            Reset Progres
+          </button>
+        </div>
+        <div class="progress-track">
+          <div id="visit-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Buku Tamu Digital -->
     <section id="guestbook" class="section-container">
@@ -130,6 +137,7 @@
             </button>
           </form>
         </div>
+
         <div class="guestbook-right">
           <h3>Pesan Pengunjung Terbaru</h3>
           <div id="guestbook-list" class="guestbook-list"></div>
@@ -138,35 +146,142 @@
     </section>
   </main>
 
-  <!-- Modal Detail Objek (dengan Gambar, Animasi Halus & Navigasi) -->
+  <!-- Modal Detail Objek (dengan Zoom & Pan, Animasi Halus & Navigasi) -->
   <div id="object-modal" class="modal hidden">
     <div class="modal-content">
-      <button id="close-modal" class="close-btn">&times;</button>
+      <button type="button" id="close-modal" class="close-btn">&times;</button>
 
       <div id="modal-image-wrapper" class="modal-image-wrapper hidden">
-        <img id="modal-image" src="" alt="Foto Objek" />
+        <div class="zoom-viewport" id="zoom-viewport">
+          <img id="modal-image" src="" alt="Detail Objek" draggable="false" />
+        </div>
+        <div class="zoom-controls">
+          <button type="button" id="zoom-out-btn" title="Perkecil">&minus;</button>
+          <span id="zoom-level-text">100%</span>
+          <button type="button" id="zoom-in-btn" title="Perbesar">+</button>
+          <button type="button" id="zoom-reset-btn" title="Reset Zoom">Reset</button>
+        </div>
       </div>
 
       <span id="modal-category" class="badge-pill"></span>
       <h2 id="modal-title"></h2>
       <p id="modal-era" class="era-text"></p>
+
       <div class="modal-section">
         <h3>Kisah Kenangan</h3>
         <p id="modal-story"></p>
       </div>
+
       <div class="modal-section">
         <h3>Tahukah Kamu? (Edukasi)</h3>
         <p id="modal-edu"></p>
       </div>
 
       <div class="modal-nav">
-        <button id="prev-object-btn" class="filter-btn">&larr; Sebelumnya</button>
+        <button type="button" id="prev-object-btn" class="filter-btn">&larr; Sebelumnya</button>
         <span id="modal-counter" class="modal-counter">1 / 1</span>
-        <button id="next-object-btn" class="filter-btn">Berikutnya &rarr;</button>
+        <button type="button" id="next-object-btn" class="filter-btn">Berikutnya &rarr;</button>
       </div>
     </div>
   </div>
 
+  <!-- Kontrol Suara & Slider Volume (Pojok Kanan Bawah) -->
+  <div class="audio-control-wrap">
+    <input
+      type="range"
+      id="audio-volume-slider"
+      class="audio-volume-slider"
+      min="0"
+      max="100"
+      value="50"
+      title="Atur Volume"
+      aria-label="Atur Volume"
+    />
+    <button
+      type="button"
+      id="audio-toggle-btn"
+      class="audio-toggle-btn"
+      aria-pressed="false"
+      title="Nyalakan Musik Latar"
+    >
+      <span class="audio-icon">🔇</span>
+      <span class="audio-label">Suara: Off</span>
+    </button>
+  </div>
+
+  <!-- Sertifikat Penjelajah Selesai (100%) - Desain Modern -->
+  <div id="complete-modal" class="complete-modal hidden">
+    <div class="complete-wrapper">
+      <!-- Kartu Sertifikat Utama (Yang dicetak ke PDF) -->
+      <div class="complete-card cert-modern" id="cert-printable">
+        <!-- Aksen visual lengkung biru 3D & titik halus di kanan -->
+        <div class="cert-bg-dots" aria-hidden="true"></div>
+        <div class="cert-bg-ribbon" aria-hidden="true"></div>
+
+        <div class="cert-content">
+          <!-- Brand / Logo atas -->
+          <div class="cert-brand">
+            <span class="cert-brand-icon"></span>
+            <div class="cert-brand-text">
+              <strong>Pocket Museum</strong>
+              <span>VIRTUAL EXHIBITION</span>
+            </div>
+          </div>
+
+          <!-- Judul Sertifikat -->
+          <h2 class="cert-main-title">SERTIFIKAT</h2>
+          <p class="cert-main-subtitle">PENJELAJAH MUSEUM VIRTUAL</p>
+
+          <!-- Nama Penerima + Garis Bawah -->
+          <div class="cert-name-block">
+            <p id="cert-preview-name" class="cert-preview-name">Penjelajah Pocket Museum</p>
+            <div class="cert-name-line"></div>
+          </div>
+
+          <!-- Deskripsi -->
+          <p class="cert-desc">
+            Diberikan secara resmi atas keberhasilan mengeksplorasi seluruh koleksi
+            <strong>100%</strong> di dalam ruangan interaktif Pocket Museum.
+          </p>
+
+          <!-- Footer: Tanggal & Tanda Tangan -->
+          <div class="cert-footer">
+            <div class="cert-meta-col">
+              <div class="cert-meta-value" id="cert-date">20 Desember 2026</div>
+              <div class="cert-meta-line"></div>
+              <span class="cert-meta-label">TANGGAL</span>
+            </div>
+
+            <div class="cert-meta-col">
+              <div class="cert-meta-value cert-sign">Rizal Septiazi</div>
+              <div class="cert-meta-line"></div>
+              <span class="cert-meta-label">KURATOR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontrol Input Nama & Tombol (Tidak ikut tercetak saat Print/PDF) -->
+      <div class="cert-controls-bar">
+        <input
+          type="text"
+          id="cert-visitor-name"
+          placeholder="Ketik namamu untuk sertifikat..."
+          maxlength="40"
+        />
+        <div class="complete-actions">
+          <button type="button" id="print-cert-btn" class="complete-btn secondary">
+            Cetak / Simpan PDF
+          </button>
+          <button type="button" id="close-complete-btn" class="complete-btn">
+            Selesai
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Aplikasi -->
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
 </body>

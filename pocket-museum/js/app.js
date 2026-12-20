@@ -4,11 +4,26 @@ let currentRoomIndex = 0;
 let allObjects = [];
 let roomObjects = [];
 let visitedIds = JSON.parse(localStorage.getItem('pocket_museum_visited') || '[]');
+let hasShownComplete = localStorage.getItem('pocket_museum_completed') === 'true';
 let currentList = [];
 let currentIndex = 0;
 
+// Variabel Zoom & Pan Modal
+let zoomScale = 1;
+let panX = 0;
+let panY = 0;
+let isDragging = false;
+let startX = 0;
+let startY = 0;
+
+// Variabel Audio Ambient (Web Audio API - Music Box Lembut)
+let audioCtx = null;
+let isAudioOn = false;
+let ambientTimer = null;
+let audioVolume = 0.5; // Skala 0.0 - 1.0 (default 50%)
+
+// ================= MUAT DATA MUSEUM DARI SUPABASE =================
 async function loadMuseum() {
-  // 1. Ambil semua ruangan dari Supabase
   const { data: rooms, error: roomErr } = await supabaseClient
     .from('ruangan')
     .select('*')
@@ -18,7 +33,6 @@ async function loadMuseum() {
     console.error('Gagal memuat ruangan:', roomErr.message);
   }
 
-  // 2. Ambil semua objek interaktif
   const { data: objects, error: objErr } = await supabaseClient
     .from('objek_interaktif')
     .select('*')
@@ -32,7 +46,6 @@ async function loadMuseum() {
   allRooms = rooms || [];
   allObjects = objects || [];
 
-  // Update statistik di Hero & Kartu Glassmorphism
   const statObjEl = document.getElementById('stat-objects');
   const heroStatusEl = document.getElementById('hero-status-text');
   if (statObjEl) statObjEl.textContent = `${allObjects.length} Koleksi`;
@@ -55,6 +68,7 @@ async function loadMuseum() {
   }
 }
 
+// ================= NAVIGASI MULTI-RUANGAN =================
 function renderRoomTabs() {
   const tabsEl = document.getElementById('room-tabs');
   if (!tabsEl) return;
@@ -74,7 +88,6 @@ function selectRoom(idx) {
   currentRoomIndex = (idx + allRooms.length) % allRooms.length;
   const room = allRooms[currentRoomIndex];
 
-  // Ganti gambar latar ruangan
   const roomImg = document.getElementById('room-image');
   if (roomImg && room.gambar_latar_url) {
     roomImg.src = room.gambar_latar_url;
@@ -84,24 +97,22 @@ function selectRoom(idx) {
     };
   }
 
-  // Highlight tab ruangan aktif
   document.querySelectorAll('.room-tab-btn').forEach((b, i) => {
     b.classList.toggle('active', i === currentRoomIndex);
   });
 
-  // Filter objek khusus untuk ruangan ini
   roomObjects = allObjects.filter(o => Number(o.id_ruangan) === Number(room.id_ruangan));
   renderFilters(roomObjects);
   renderHotspots(roomObjects);
   updateProgressUI();
 }
 
-// Tombol panah kiri & kanan di atas ruangan
 const prevRoomBtn = document.getElementById('prev-room-btn');
 const nextRoomBtn = document.getElementById('next-room-btn');
 if (prevRoomBtn) prevRoomBtn.addEventListener('click', () => selectRoom(currentRoomIndex - 1));
 if (nextRoomBtn) nextRoomBtn.addEventListener('click', () => selectRoom(currentRoomIndex + 1));
 
+// ================= PROGRES KUNJUNGAN & SERTIFIKAT 100% =================
 function updateProgressUI() {
   const total = allObjects.length;
   const count = allObjects.filter(o => visitedIds.includes(o.id_objek)).length;
@@ -111,9 +122,30 @@ function updateProgressUI() {
   const fillEl = document.getElementById('visit-progress-fill');
   if (textEl) textEl.textContent = `Progres Kunjungan: ${count} / ${total} objek dijelajahi (${pct}%)`;
   if (fillEl) fillEl.style.width = `${pct}%`;
+
+  if (total > 0 && count === total && !hasShownComplete) {
+    hasShownComplete = true;
+    localStorage.setItem('pocket_museum_completed', 'true');
+    openCompleteModal();
+  }
 }
 
-// Tombol Reset Progres Kunjungan (aman pakai event delegation)
+function openCompleteModal() {
+  const modal = document.getElementById('complete-modal');
+  const dateEl = document.getElementById('cert-date');
+  if (dateEl) {
+    dateEl.textContent = new Date().toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  setTimeout(() => modal.classList.add('active'), 10);
+}
+
+// Tombol Reset Progres Kunjungan
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('#reset-progress-btn');
   if (!btn) return;
@@ -122,11 +154,14 @@ document.addEventListener('click', (e) => {
   if (!yakin) return;
 
   visitedIds = [];
+  hasShownComplete = false;
   localStorage.removeItem('pocket_museum_visited');
+  localStorage.removeItem('pocket_museum_completed');
   renderHotspots(currentList);
   updateProgressUI();
 });
 
+// ================= FILTER & HOTSPOT =================
 function renderFilters(objects) {
   const filterBar = document.getElementById('filter-bar');
   if (!filterBar) return;
@@ -167,6 +202,7 @@ function renderHotspots(objects) {
   updateProgressUI();
 }
 
+// ================= MODAL DETAIL OBJEK =================
 function openModalByIndex(idx) {
   if (currentList.length === 0) return;
   currentIndex = (idx + currentList.length) % currentList.length;
@@ -183,7 +219,6 @@ function openModalByIndex(idx) {
   openModal(obj);
 }
 
-// Buka & Tutup Modal dengan Animasi Halus + Gambar Objek
 function openModal(obj) {
   const modal = document.getElementById('object-modal');
   const imgWrapper = document.getElementById('modal-image-wrapper');
@@ -204,6 +239,7 @@ function openModal(obj) {
     imgWrapper.classList.add('hidden');
   }
 
+  resetZoom();
   modal.classList.remove('hidden');
   setTimeout(() => {
     modal.classList.add('active');
@@ -233,7 +269,7 @@ if (modalEl) {
   });
 }
 
-// Keyboard shortcuts: Escape tutup modal, panah kiri/kanan pindah objek atau ruangan
+// Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
   const modal = document.getElementById('object-modal');
   const isModalOpen = modal && modal.classList.contains('active');
@@ -254,7 +290,233 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Buku Tamu Digital
+// ================= FITUR ZOOM & PAN PADA MODAL DETAIL =================
+function updateZoomTransform() {
+  const modalImg = document.getElementById('modal-image');
+  const zoomText = document.getElementById('zoom-level-text');
+  const viewport = document.getElementById('zoom-viewport');
+  if (!modalImg) return;
+
+  modalImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+  if (zoomText) zoomText.textContent = `${Math.round(zoomScale * 100)}%`;
+  if (viewport) viewport.style.cursor = zoomScale > 1 ? (isDragging ? 'grabbing' : 'grab') : 'zoom-in';
+}
+
+function resetZoom() {
+  zoomScale = 1;
+  panX = 0;
+  panY = 0;
+  updateZoomTransform();
+}
+
+function setZoom(newScale) {
+  zoomScale = Math.min(Math.max(newScale, 1), 4);
+  if (zoomScale === 1) {
+    panX = 0;
+    panY = 0;
+  }
+  updateZoomTransform();
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'zoom-in-btn') setZoom(zoomScale + 0.5);
+  if (e.target.id === 'zoom-out-btn') setZoom(zoomScale - 0.5);
+  if (e.target.id === 'zoom-reset-btn') resetZoom();
+});
+
+document.addEventListener('dblclick', (e) => {
+  if (e.target.closest('#zoom-viewport')) {
+    setZoom(zoomScale > 1 ? 1 : 2);
+  }
+});
+
+document.addEventListener('wheel', (e) => {
+  const viewport = e.target.closest('#zoom-viewport');
+  if (!viewport) return;
+  e.preventDefault();
+  setZoom(zoomScale + (e.deltaY < 0 ? 0.25 : -0.25));
+}, { passive: false });
+
+document.addEventListener('mousedown', (e) => {
+  const viewport = e.target.closest('#zoom-viewport');
+  if (!viewport || zoomScale <= 1) return;
+  isDragging = true;
+  startX = e.clientX - panX;
+  startY = e.clientY - panY;
+  updateZoomTransform();
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  panX = e.clientX - startX;
+  panY = e.clientY - startY;
+  updateZoomTransform();
+});
+
+document.addEventListener('mouseup', () => {
+  if (!isDragging) return;
+  isDragging = false;
+  updateZoomTransform();
+});
+
+document.addEventListener('touchstart', (e) => {
+  const viewport = e.target.closest('#zoom-viewport');
+  if (!viewport || zoomScale <= 1 || e.touches.length !== 1) return;
+  isDragging = true;
+  startX = e.touches[0].clientX - panX;
+  startY = e.touches[0].clientY - panY;
+}, { passive: true });
+
+document.addEventListener('touchmove', (e) => {
+  if (!isDragging || e.touches.length !== 1) return;
+  e.preventDefault();
+  panX = e.touches[0].clientX - startX;
+  panY = e.touches[0].clientY - startY;
+  updateZoomTransform();
+}, { passive: false });
+
+document.addEventListener('touchend', () => {
+  isDragging = false;
+});
+
+// ================= SUARA / MUSIK LATAR TENANG + SLIDER VOLUME =================
+function initAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContextClass();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playSoftNote(freq, duration = 2.6, baseVolume = 0.036) {
+  if (!isAudioOn || !audioCtx || audioVolume <= 0) return;
+
+  const finalVolume = Math.max(baseVolume * audioVolume, 0.0001);
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(900, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(finalVolume, now + 0.08);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start(now);
+  osc.stop(now + duration + 0.05);
+}
+
+function startAmbientMusic() {
+  initAudioContext();
+  stopAmbientMusic();
+
+  // Deret nada pentatonik tenang (C4, D4, E4, G4, A4, C5)
+  const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+  let step = 0;
+
+  playSoftNote(scale[0]);
+
+  ambientTimer = setInterval(() => {
+    if (!isAudioOn) return;
+    const note = scale[Math.floor(Math.random() * scale.length)];
+    playSoftNote(note, 2.8, 0.036);
+
+    if (step % 4 === 0) {
+      playSoftNote(196.0, 3.2, 0.02);
+    }
+    step++;
+  }, 2200);
+}
+
+function stopAmbientMusic() {
+  if (ambientTimer) {
+    clearInterval(ambientTimer);
+    ambientTimer = null;
+  }
+}
+
+function playSoftClick() {
+  if (!isAudioOn || audioVolume <= 0) return;
+  initAudioContext();
+  const finalVolume = Math.max(0.08 * audioVolume, 0.0001);
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.08);
+  gain.gain.setValueAtTime(finalVolume, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.12);
+}
+
+document.addEventListener('click', (e) => {
+  const toggleBtn = e.target.closest('#audio-toggle-btn');
+  if (toggleBtn) {
+    isAudioOn = !isAudioOn;
+    toggleBtn.classList.toggle('active', isAudioOn);
+    toggleBtn.setAttribute('aria-pressed', String(isAudioOn));
+    toggleBtn.querySelector('.audio-icon').textContent = isAudioOn ? '🔊' : '🔇';
+    toggleBtn.querySelector('.audio-label').textContent = isAudioOn ? 'Suara: On' : 'Suara: Off';
+
+    if (isAudioOn) {
+      startAmbientMusic();
+      playSoftClick();
+    } else {
+      stopAmbientMusic();
+    }
+    return;
+  }
+
+  if (e.target.closest('.hotspot') || e.target.closest('.room-tab-btn')) {
+    playSoftClick();
+  }
+});
+
+// Event listener untuk slider volume
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'audio-volume-slider') {
+    audioVolume = Number(e.target.value) / 100;
+  }
+});
+
+// ================= INTERAKSI SERTIFIKAT PENJELAJAH =================
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'cert-visitor-name') {
+    const preview = document.getElementById('cert-preview-name');
+    if (preview) {
+      preview.textContent = e.target.value.trim() || 'Penjelajah Pocket Museum';
+    }
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const modal = document.getElementById('complete-modal');
+  if (e.target.id === 'print-cert-btn') {
+    window.print();
+    return;
+  }
+  if (modal && (e.target.id === 'close-complete-btn' || e.target.id === 'complete-modal')) {
+    modal.classList.remove('active');
+    setTimeout(() => modal.classList.add('hidden'), 250);
+  }
+});
+
+// ================= BUKU TAMU DIGITAL =================
 async function loadGuestbook() {
   const { data: messages } = await supabaseClient
     .from('buku_tamu')

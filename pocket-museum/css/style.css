@@ -1116,3 +1116,710 @@ body {
   color: #fff;
 }
 
+/* ================= ZOOM & PAN MODAL IMAGE ================= */
+.modal-image-wrapper {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #f1f5f9;
+  margin-bottom: 1rem;
+}
+
+.zoom-viewport {
+  width: 100%;
+  max-height: 360px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+}
+
+#modal-image {
+  max-width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  transform-origin: center center;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.9);
+  border-top: 1px solid #e2e8f0;
+}
+
+.zoom-controls button {
+  appearance: none;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #162433;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.zoom-controls button:hover {
+  background: #1373e6;
+  border-color: #1373e6;
+  color: #ffffff;
+}
+
+#zoom-level-text {
+  min-width: 48px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* ================= TOGGLE SUARA / MUSIK LATAR ================= */
+.audio-toggle-btn {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(19, 115, 230, 0.25);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #162433;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  transition: all 0.2s ease;
+}
+
+.audio-toggle-btn:hover {
+  transform: translateY(-2px);
+}
+
+.audio-toggle-btn.active {
+  background: #1373e6;
+  border-color: #1373e6;
+  color: #ffffff;
+}
+
+/* ================= SERTIFIKAT PENJELAJAH 100% ================= */
+.complete-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 2500;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.complete-modal.active {
+  opacity: 1;
+}
+
+.complete-modal.hidden {
+  display: none;
+}
+
+.complete-card {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 24px;
+  padding: 2rem 1.8rem;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+  transform: translateY(12px) scale(0.96);
+  transition: transform 0.25s ease;
+}
+
+.complete-modal.active .complete-card {
+  transform: translateY(0) scale(1);
+}
+
+.complete-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #1373e6, #22c55e);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  margin-bottom: 0.9rem;
+}
+
+.complete-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.5rem;
+  color: #162433;
+}
+
+.cert-subtitle {
+  margin: 0 0 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #52657a;
+}
+
+.cert-box {
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 16px;
+  padding: 1.1rem;
+  margin-bottom: 1.35rem;
+}
+
+.cert-box label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 0.4rem;
+}
+
+#cert-visitor-name {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+.cert-preview-name {
+  margin: 0.25rem 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1373e6;
+}
+
+#cert-date {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.complete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.complete-btn {
+  border: none;
+  background: #1373e6;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.65rem 1.35rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.complete-btn:hover {
+  background: #0f5ec0;
+}
+
+.complete-btn.secondary {
+  background: #e2e8f0;
+  color: #162433;
+}
+
+.complete-btn.secondary:hover {
+  background: #cbd5e1;
+}
+
+/* ================= RESPONSIF HP (MOBILE FRIENDLY) ================= */
+@media (max-width: 768px) {
+  .room-tabs,
+  #room-tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .room-tab-btn {
+    font-size: 0.82rem;
+    padding: 0.45rem 0.85rem;
+  }
+
+  .guestbook-glass {
+    grid-template-columns: 1fr !important;
+    padding: 1.4rem 1.2rem;
+    gap: 1.5rem;
+  }
+
+  .progress-bar-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+    gap: 0.6rem;
+  }
+
+  .progress-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .hotspot {
+    width: 20px;
+    height: 20px;
+  }
+
+  .audio-toggle-btn {
+    right: 0.85rem;
+    bottom: 0.85rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* ================= SERTIFIKAT MODERN (GAYA BIRU 3D) ================= */
+.complete-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 2500;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.complete-modal.active {
+  opacity: 1;
+}
+
+.complete-modal.hidden {
+  display: none;
+}
+
+.complete-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 720px;
+}
+
+/* Kartu Sertifikat Landscape */
+.cert-modern {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: linear-gradient(135deg, #eef4ff 0%, #dce8ff 60%, #cfe0ff 100%);
+  border-radius: 20px;
+  padding: 2.6rem 3rem;
+  text-align: left;
+  box-shadow: 0 28px 65px rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  transform: translateY(12px) scale(0.97);
+  transition: transform 0.25s ease;
+  box-sizing: border-box;
+}
+
+.complete-modal.active .cert-modern {
+  transform: translateY(0) scale(1);
+}
+
+/* Motif titik halus di background */
+.cert-bg-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.75) 1.4px, transparent 1.4px);
+  background-size: 16px 16px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Aksen 3D lengkung biru di sisi kanan */
+.cert-bg-ribbon {
+  position: absolute;
+  right: -75px;
+  top: -45px;
+  width: 310px;
+  height: 430px;
+  border-radius: 999px;
+  border: 58px solid transparent;
+  background:
+    linear-gradient(#dce8ff, #dce8ff) padding-box,
+    radial-gradient(circle at 25% 25%, #c7d9ff 0%, #7aa2ff 45%, #3b66f5 100%) border-box;
+  transform: rotate(-18deg);
+  filter: drop-shadow(-18px 24px 36px rgba(59, 102, 245, 0.28));
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cert-content {
+  position: relative;
+  z-index: 1;
+  max-width: 68%;
+}
+
+/* Brand Header */
+.cert-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 1.8rem;
+}
+
+.cert-brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8);
+  border: 2px dashed #e0e7ff;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+  flex-shrink: 0;
+}
+
+.cert-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.cert-brand-text strong {
+  font-size: 1.05rem;
+  color: #1e3a8a;
+  font-weight: 700;
+}
+
+.cert-brand-text span {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: #1e40af;
+  font-weight: 600;
+}
+
+/* Judul Besar */
+.cert-main-title {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #1d39c4;
+  line-height: 1;
+}
+
+.cert-main-subtitle {
+  margin: 0.45rem 0 2rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.24em;
+  color: #475569;
+  font-weight: 500;
+}
+
+/* Nama Penerima */
+.cert-name-block {
+  margin-bottom: 0.9rem;
+}
+
+.cert-preview-name {
+  margin: 0 0 0.35rem;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #1d39c4;
+  line-height: 1.2;
+}
+
+.cert-name-line {
+  width: 100%;
+  height: 2px;
+  background: #3b5bdb;
+  border-radius: 2px;
+}
+
+.cert-desc {
+  margin: 0 0 2.4rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #475569;
+  max-width: 92%;
+}
+
+/* Footer Date & Signature */
+.cert-footer {
+  display: flex;
+  gap: 2.4rem;
+  align-items: flex-end;
+}
+
+.cert-meta-col {
+  min-width: 135px;
+}
+
+.cert-meta-value {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 0.35rem;
+}
+
+.cert-sign {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: #1d39c4;
+}
+
+.cert-meta-line {
+  width: 100%;
+  height: 1.5px;
+  background: #3b5bdb;
+  margin-bottom: 0.35rem;
+}
+
+.cert-meta-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* Bar Kontrol Input & Tombol di luar kartu */
+.cert-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+
+#cert-visitor-name {
+  flex: 1;
+  min-width: 180px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+#cert-visitor-name:focus {
+  border-color: #1d39c4;
+}
+
+.complete-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.complete-btn {
+  border: none;
+  background: #1d39c4;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.complete-btn:hover {
+  background: #1e40af;
+}
+
+.complete-btn.secondary {
+  background: #e2e8f0;
+  color: #162433;
+}
+
+.complete-btn.secondary:hover {
+  background: #cbd5e1;
+}
+
+/* Responsif HP */
+@media (max-width: 680px) {
+  .cert-modern {
+    padding: 1.7rem 1.4rem;
+  }
+  .cert-content {
+    max-width: 100%;
+  }
+  .cert-bg-ribbon {
+    opacity: 0.3;
+    right: -130px;
+  }
+  .cert-main-title {
+    font-size: 1.9rem;
+  }
+  .cert-preview-name {
+    font-size: 1.4rem;
+  }
+  .cert-footer {
+    gap: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .cert-controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .complete-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* Cetak / Simpan PDF: 1 Halaman Landscape Penuh */
+@media print {
+  @page {
+    size: landscape;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #dce8ff !important;
+  }
+
+  /* Sembunyikan semua elemen lain tanpa menyisakan ruang halaman */
+  header,
+  main,
+  #object-modal,
+  #audio-toggle-btn,
+  .cert-controls-bar {
+    display: none !important;
+  }
+
+  /* Pastikan modal sertifikat memenuhi 1 halaman penuh */
+  #complete-modal {
+    position: static !important;
+    display: block !important;
+    opacity: 1 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .complete-wrapper {
+    display: block !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #cert-printable {
+    position: relative !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    padding: 4rem 5rem !important;
+    box-sizing: border-box !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .cert-content {
+    max-width: 62% !important;
+  }
+
+  .cert-bg-ribbon {
+    right: -60px !important;
+    top: -40px !important;
+    width: 390px !important;
+    height: 540px !important;
+  }
+}
+
+/* ================= KONTROL SUARA + SLIDER VOLUME ================= */
+.audio-control-wrap {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(19, 115, 230, 0.2);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.audio-control-wrap .audio-toggle-btn {
+  position: static;
+  box-shadow: none;
+  border: none;
+  padding: 0.45rem 0.9rem;
+}
+
+.audio-volume-slider {
+  width: 76px;
+  height: 5px;
+  cursor: pointer;
+  accent-color: #1373e6;
+}
+
+@media (max-width: 768px) {
+  .audio-control-wrap {
+    right: 0.85rem;
+    bottom: 0.85rem;
+    padding: 0.3rem 0.3rem 0.3rem 0.7rem;
+  }
+
+  .audio-volume-slider {
+    width: 60px;
+  }
+}
+
+@media print {
+  .audio-control-wrap {
+    display: none !important;
+  }
+}
+
+
